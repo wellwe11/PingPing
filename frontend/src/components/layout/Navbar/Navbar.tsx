@@ -1,5 +1,9 @@
 import './Navbar.scss';
-import { NavLink, useLocation } from 'react-router-dom';
+import {
+  NavLink,
+  useLocation,
+  type NavLinkRenderProps,
+} from 'react-router-dom';
 
 // Placeholders for now
 // TODO: Real links
@@ -23,7 +27,7 @@ const Navbar = () => {
             key={i}
             to={path}
             end
-            className={({ isActive }) =>
+            className={({ isActive }: NavLinkRenderProps) =>
               `main-nav__link ${isActive ? 'main-nav__link--active' : ''}`
             }
           >
