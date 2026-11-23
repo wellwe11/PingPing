@@ -1,9 +1,8 @@
-import { RootDataHook } from '@/hooks';
+import { useData } from '@/hooks';
 
 const HomePage = () => {
-  const { data, error, loading } = RootDataHook('/api');
+  const { data, error, loading } = useData('/api');
 
-  console.log(data);
   if (error) {
     return <h1>Error</h1>;
   }

@@ -1,1 +1,1 @@
-export { default as RootDataHook } from './rootDataHook/rootDataHook.tsx';
+export { default as useData } from './useData.tsx';

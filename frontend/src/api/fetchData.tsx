@@ -1,11 +1,9 @@
-export const fetchData = async (link: string) => {
-  const res = await fetch(link);
+export const fetchData = async (link: string, signal?: AbortSignal) => {
+  const res = await fetch(link, { signal });
 
   if (!res.ok) {
-    return new Error(`Failed to fetch. Res: ${res});
-        }`);
+    throw new Error(`Failed to fetch: ${res.status} ${res.statusText}`);
   }
 
-  const data = await res.json();
-  return data;
+  return await res.json();
 };
