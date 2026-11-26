@@ -1,47 +1,54 @@
 import { Router } from 'express';
 import { pingTarget } from '@/utils/index.ts';
+import { regions } from '@/data/regions.ts';
 
 const router = Router();
 
 // Placeholder for now.
-// TODO: real default getter for '/api/health'
-router.get('/', async (req, res, next) => {
+// TODO: Update so root.routes.ts handles the route, i.e. '/ping', '/health', etc. and move pingRoutes into its own file
+router.get('/ping', async (req, res, next) => {
   try {
-    const [
-      frankfurt,
-      london,
-      helsinki,
-      stockholm,
-      warsaw,
-      milan,
-      madrid,
-      amsterdam,
-      paris,
-    ] = await Promise.all([
-      pingTarget('frankfurt.linode.com'),
-      pingTarget('london.linode.com'),
-      pingTarget('hel.icmp.hetzner.com'),
-      pingTarget('sto-se-ping.vultr.com'),
-      pingTarget('waw-pl-ping.vultr.com'),
-      pingTarget('mil-it-ping.vultr.com'),
-      pingTarget('mad-es-ping.vultr.com'),
-      pingTarget('ams-nl-ping.vultr.com'),
-      pingTarget('par-fr-ping.vultr.com'),
-    ]);
+    // TODO: Use Z to clean req.query first
+    const include = String(req.query.include ?? 'regions,pings')
+      .split(',')
+      .map((item) => item.trim());
+
+    const includedRegions = include.includes('regions');
+    const includedPings = include.includes('pings');
+
+    if (!includedRegions && !includedPings) {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid include parameter',
+      });
+    }
+
+    const data: Record<string, unknown> = {};
+
+    if (includedRegions) {
+      data.regions = regions;
+    }
+
+    if (includedPings) {
+      const pingResults = await Promise.all(
+        Object.entries(regions).map(async ([continent, locations]) => {
+          const results = await Promise.all(
+            locations.map(async ({ city, host }) => ({
+              city,
+              ...(await pingTarget(host)),
+            }))
+          );
+
+          return [continent, results];
+        })
+      );
+
+      data.pings = Object.fromEntries(pingResults);
+    }
 
     return res.status(200).json({
       success: true,
-      data: {
-        frankfurt,
-        london,
-        helsinki,
-        stockholm,
-        warsaw,
-        milan,
-        madrid,
-        amsterdam,
-        paris,
-      },
+      data,
     });
   } catch (err) {
     next(err);
