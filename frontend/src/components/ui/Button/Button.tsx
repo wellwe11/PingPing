@@ -6,7 +6,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   size?: 'small' | 'medium' | 'large';
   hover?: boolean;
   textPos?: 'start' | 'end' | 'center';
-  textClass: string;
+  textClass?: string;
 }
 
 const Button = ({
