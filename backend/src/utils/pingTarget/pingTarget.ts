@@ -2,7 +2,7 @@ import { normalizeURL } from '../normalizeURL/normalizeURL.ts';
 
 export const pingTarget = async (
   url: string,
-  abortTimeout?: number
+  signal: AbortSignal
 ): Promise<{
   success: boolean;
   responseTime: number;
@@ -18,7 +18,7 @@ export const pingTarget = async (
     // Fetch only head
     const res = await fetch(normalizedUrl, {
       method: 'HEAD',
-      signal: AbortSignal.timeout(abortTimeout || 1000),
+      signal: AbortSignal.any([signal, AbortSignal.timeout(1000)]),
     });
     const responseTime = Math.round(performance.now() - start);
 
@@ -28,6 +28,8 @@ export const pingTarget = async (
       responseTime,
     };
   } catch (err) {
+    if (signal.aborted) return null;
+
     const responseTime = Math.round(performance.now() - start);
 
     return {
