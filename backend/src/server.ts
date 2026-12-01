@@ -1,7 +1,7 @@
-import app from './app.ts';
+import { server } from './app.ts';
 
 const PORT = process.env.PORT || 3000;
 
-app.listen(PORT, () => {
+server.listen(PORT, () => {
   console.log(`Server up and running at port ${PORT}`);
 });
