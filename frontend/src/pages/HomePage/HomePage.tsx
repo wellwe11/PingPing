@@ -2,32 +2,51 @@ import { useState, Activity, memo } from 'react';
 
 import { useData } from '@/hooks';
 import Button from '@/components/ui/Button/Button';
-import { useAtom, useAtomValue } from 'jotai';
-import { endpointsFilterAtom } from './atoms/displayDataAtom';
+import { useAtomValue, useSetAtom } from 'jotai';
+import {
+  endpointsFilterAtom,
+  handleSelectedEndpointsAtom,
+} from './atoms/displayDataAtom';
+import useLivePings from '@/hooks/useLivePings';
+import { pingResultAtom } from './atoms/pingResultAtom';
 
 // TODO: tanstack-query has its own "repeat pull" that I can use instead of making a custom interval pull
 
 // memo so component doesnt fully reload when state remains the same
-const DataView = memo(({ data, error, isLoading }) => {
-  // TODO: Move these two into a seperate component. The outcome needs to be inside its own component
-  if (error) {
-    return <h1>Error</h1>;
-  }
+const DataView = memo(({ display }) => {
+  const endpoints = useAtomValue(endpointsFilterAtom);
+  useLivePings(endpoints, display);
+  const pingResults = useAtomValue(pingResultAtom);
 
-  if (isLoading) {
-    return <h1>loading</h1>;
-  }
+  console.log(pingResults);
+
+  // TODO: Move these two into a seperate component. The outcome needs to be inside its own component
+  // if (error) {
+  // return <h1>Error</h1>;
+  // }
+
+  // if (isLoading) {
+  // return <h1>loading</h1>;
+  // }
 
   return (
     <section className="main-homepage__data-section">
-      {Object.entries(data?.data ?? {}).map(
-        ([city, { error, responseTime }]) => (
-          <div key={city}>
-            <h2>{city}</h2>
-            <h3>{error ?? responseTime}</h3>
-          </div>
-        )
-      )}
+      {Object.entries(endpoints).map(([region, cities]) => (
+        <div key={region}>
+          <h1>{region}</h1>
+
+          {Object.values(cities).map((city) => {
+            const result = pingResults[region]?.[city];
+
+            return (
+              <div key={city}>
+                <h2>{city}</h2>
+                <h3>{result?.responseTime ?? 'Waiting...'}</h3>
+              </div>
+            );
+          })}
+        </div>
+      ))}
     </section>
   );
 });
@@ -44,12 +63,8 @@ const EndPointView = ({
     handleDisplayData(!displayData);
   };
 
-  const [endpoints, setEndpoints] = useAtom(endpointsFilterAtom);
-
-  const handleSelectedCities = (city: string, checked: boolean) =>
-    setEndpoints((curr) => {
-      return checked ? [...curr, city] : curr.filter((i) => i !== city);
-    });
+  const updateEndpoint = useSetAtom(handleSelectedEndpointsAtom);
+  const endpoints = useAtomValue(endpointsFilterAtom);
 
   if (error) {
     return <h1>Error</h1>;
@@ -74,9 +89,13 @@ const EndPointView = ({
                   type="checkbox"
                   id="select-endpoint_city"
                   name="city"
-                  checked={endpoints.includes(city)}
+                  checked={endpoints[region]?.includes(city) ?? false}
                   onChange={(event) =>
-                    handleSelectedCities(city, event.target.checked)
+                    updateEndpoint({
+                      region,
+                      city,
+                      checked: event.target.checked,
+                    })
                   }
                 />
                 <label htmlFor="select-endpoint_city">{city}</label>
@@ -103,22 +122,14 @@ const HomePage = () => {
   // TODO: import from .env once proper endpoints exist
   // In parent component because it truly has to exist for the page to load
 
-  const endpoints = useAtomValue(endpointsFilterAtom);
   const [displayData, setDisplayData] = useState(false);
 
-  console.log(endpoints);
-
+  // First fetch the actual rows that will exist, such as regions, countries etc. before any 'live' data is displayed
   const {
     data: regions_data,
     error: regions_error,
     isLoading: regions_isLoading,
   } = useData('/api/ping?include=regions');
-
-  const {
-    data: pings_data,
-    error: pings_error,
-    isLoading: pings_isLoading,
-  } = useData('/api/ping?include=pings', displayData);
 
   return (
     <div className="main-homepage">
@@ -132,11 +143,7 @@ const HomePage = () => {
         />
 
         <Activity mode={displayData ? 'visible' : 'hidden'}>
-          <DataView
-            data={pings_data}
-            error={pings_error}
-            isLoading={pings_isLoading}
-          />
+          <DataView display={displayData} />
         </Activity>
       </section>
     </div>
