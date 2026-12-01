@@ -55,4 +55,36 @@ router.get('/ping', async (req, res, next) => {
   }
 });
 
+router.post('/ping', async (req, res, next) => {
+  try {
+    const { endpoints } = req.body;
+
+    const pingResult = await Promise.all(
+      Object.entries(endpoints).map(async ([region, cities]) => {
+        const selectedCities = regions[region].filter(({ city }) =>
+          cities.includes(city)
+        );
+
+        const results = await Promise.all(
+          selectedCities.map(async ({ city, host }) => ({
+            city,
+            ...(await pingTarget(host)),
+          }))
+        );
+
+        return [region, results];
+      })
+    );
+
+    const data = Object.fromEntries(pingResult);
+
+    return res.status(200).json({
+      success: true,
+      data,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
 export default router;
