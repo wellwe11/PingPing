@@ -10,8 +10,6 @@ import {
 import useLivePings from '@/hooks/useLivePings';
 import { pingResultAtom } from './atoms/pingResultAtom';
 
-// TODO: tanstack-query has its own "repeat pull" that I can use instead of making a custom interval pull
-
 // memo so component doesnt fully reload when state remains the same
 const DataView = memo(({ display }) => {
   const endpoints = useAtomValue(endpointsFilterAtom);
@@ -83,11 +81,11 @@ const EndPointView = ({
             <Button size="medium" hover={true} textPos="start" type="button">
               {region}
             </Button>
-            {cities.map(({ city }) => (
-              <div>
+            {cities.map(({ city }, index) => (
+              <div key={index}>
                 <input
                   type="checkbox"
-                  id="select-endpoint_city"
+                  id={`select-endpoint_${city}`}
                   name="city"
                   checked={endpoints[region]?.includes(city) ?? false}
                   onChange={(event) =>
@@ -98,7 +96,7 @@ const EndPointView = ({
                     })
                   }
                 />
-                <label htmlFor="select-endpoint_city">{city}</label>
+                <label htmlFor={`select-endpoint_${city}`}>{city}</label>
               </div>
             ))}
           </div>
