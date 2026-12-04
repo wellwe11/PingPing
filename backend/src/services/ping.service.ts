@@ -4,7 +4,9 @@ import { regions } from '@/data/regions.ts';
 import { pingEndpoints } from '@/utils/index.ts';
 import type { Endpoints } from '@/types/endpoints.ts';
 
-const startMonitoring = async (
+// TODO: Implement individual monitorEndpoint  & startMonitoring from chatgpt
+
+export const startMonitoring = async (
   socket: WebSocket,
   endpoints: Endpoints,
   signal: AbortSignal
@@ -22,5 +24,3 @@ const startMonitoring = async (
     });
   }
 };
-
-export default startMonitoring;
