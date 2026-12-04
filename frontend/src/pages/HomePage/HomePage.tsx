@@ -74,7 +74,7 @@ const InitButton = ({ children, handleDisplayFetch }) => {
 // Form-input
 const RegionInput = ({ children, updateEndpoint, endpoints, region }) => {
   return (
-    <div>
+    <div className="main-homepage__region-section-input">
       <input
         type="checkbox"
         id={`select-endpoint_${children}`}
@@ -98,7 +98,7 @@ const Region = ({ region, cities, updateEndpoint, endpoints }) => {
   const handleDisplay = () => setDispaly(!display);
 
   return (
-    <div>
+    <div className="main-homepage__region-section">
       <Button
         size="medium"
         hover={true}
@@ -150,8 +150,13 @@ const EndPointView = ({
 
   return (
     <form className="main-homepage__form">
+      {/** Clicking this button should start the fetch. Clicking it again should stop it */}
+      <InitButton handleDisplayFetch={handleDisplayFetch}>
+        Clink me to fetch data
+      </InitButton>
+
       <fieldset>
-        <legend>Choose endpoints</legend>
+        <legend></legend>
         {Object.entries(data.data.regions).map(([region, cities]) => (
           <Region
             key={region}
@@ -162,11 +167,6 @@ const EndPointView = ({
           />
         ))}
       </fieldset>
-
-      {/** Clicking this button should start the fetch. Clicking it again should stop it */}
-      <InitButton handleDisplayFetch={handleDisplayFetch}>
-        Clink me to fetch data
-      </InitButton>
     </form>
   );
 };

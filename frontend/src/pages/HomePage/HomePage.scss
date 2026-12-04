@@ -4,11 +4,35 @@
 .main-homepage {
   border: 10px solid orange;
 
+  &__primary-section {
+  }
+
   &__form {
     @include clean-form;
+    @include flex-center-start;
+    flex-direction: row !important;
+
+    fieldset {
+      flex: 1;
+      display: flex;
+      justify-content: space-between !important;
+      align-items: start;
+    }
   }
 
   &__fetch-button {
+    flex: 0.3;
     border: 10px solid red !important;
+  }
+
+  &__region-section {
+    background-color: orange;
+    width: 100%;
+
+    &-input {
+      width: 100%;
+
+      border: 10px solid green;
+    }
   }
 }
