@@ -1,12 +1,11 @@
+import type { Endpoints, PingResult, Regions } from '@/types/endpoints.ts';
 import { pingTarget } from '@/utils/index.ts';
-
-type Regions = Record<string, Endpoint[]>;
 
 const pingEndpoints = async (
   regions: Regions,
-  endpoints,
-  signal,
-  onResult: (result) => void
+  endpoints: Endpoints,
+  signal: AbortSignal,
+  onResult: (result: PingResult) => void
 ) => {
   await Promise.all(
     Object.entries(endpoints).flatMap(([region, cities]) =>
