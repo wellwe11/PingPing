@@ -1,17 +1,43 @@
 import WebSocket from 'ws';
+import type z from 'zod';
 
 import { startMonitoring } from '@/services/index.ts';
+import { pingMessageScheme } from '@/schemas/index.ts';
 
-// Fix types
+type PingMessage = z.infer<typeof pingMessageScheme>;
+type StartMessage = Extract<PingMessage, { type: 'START' }>;
+
+const parseMessage = (message: WebSocket.RawData) => {
+  let parsedMessage;
+
+  try {
+    const request = JSON.parse(message.toString());
+    parsedMessage = request;
+  } catch {
+    console.error('Invalid JSON message');
+    return;
+  }
+
+  if (!parsedMessage.success) {
+    console.error('Invalid message structure', parsedMessage.error);
+    return;
+  }
+
+  return parsedMessage.data;
+};
+
+const isStartMessage = (request: PingMessage): request is StartMessage =>
+  request.type === 'START';
 
 export const initializePingSocket = (socket: WebSocket) => {
   let monitoring = false;
   let controller: AbortController | null = null;
 
   socket.on('message', async (message) => {
-    const request = JSON.parse(message.toString());
+    const request = parseMessage(message);
+    if (!request) return;
 
-    if (request.type === 'START') {
+    if (isStartMessage(request)) {
       if (monitoring) return;
 
       console.log('Start monitoring:', request.endpoints);
@@ -28,7 +54,8 @@ export const initializePingSocket = (socket: WebSocket) => {
         controller = null;
       }
     }
-    if (request.type === 'STOP') {
+
+    if (!isStartMessage(request)) {
       console.log('Stop monitoring');
       monitoring = false;
       controller?.abort();
