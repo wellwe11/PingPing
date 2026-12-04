@@ -12,7 +12,7 @@ const server = createServer(app);
 app.use(express.json());
 
 app.use('/api', rootRoutes);
-app.use('/api/health', healthRoutes);
+app.use('/api/health', healthRoutes); // Currently just a placeholder
 
 initializeSockets(server);
 
