@@ -11,6 +11,9 @@ const server = createServer(app);
 
 app.use(express.json());
 
+// HTTP for directly needed data, such as selectable endpoints.
+// socket for live-active data, i.e. ping
+// TODO: Seperate concerns. HTTP API for needed data, and limit data-extraction.
 app.use('/api', rootRoutes);
 app.use('/api/health', healthRoutes); // Currently just a placeholder
 
