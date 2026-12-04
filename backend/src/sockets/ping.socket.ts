@@ -7,16 +7,17 @@ import { pingMessageScheme } from '@/schemas/index.ts';
 type PingMessage = z.infer<typeof pingMessageScheme>;
 type StartMessage = Extract<PingMessage, { type: 'START' }>;
 
-const parseMessage = (message: WebSocket.RawData) => {
-  let parsedMessage;
+const parseMessage = (message: WebSocket.RawData): PingMessage | undefined => {
+  let request: unknown;
 
   try {
-    const request = JSON.parse(message.toString());
-    parsedMessage = request;
+    request = JSON.parse(message.toString());
   } catch {
     console.error('Invalid JSON message');
     return;
   }
+
+  const parsedMessage = pingMessageScheme.safeParse(request);
 
   if (!parsedMessage.success) {
     console.error('Invalid message structure', parsedMessage.error);
@@ -53,9 +54,7 @@ export const initializePingSocket = (socket: WebSocket) => {
         monitoring = false;
         controller = null;
       }
-    }
-
-    if (!isStartMessage(request)) {
+    } else {
       console.log('Stop monitoring');
       monitoring = false;
       controller?.abort();

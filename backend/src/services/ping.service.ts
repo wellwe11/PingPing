@@ -2,10 +2,11 @@ import WebSocket from 'ws';
 
 import { regions } from '@/data/regions.ts';
 import { pingEndpoints } from '@/utils/index.ts';
+import type { Endpoints } from '@/types/endpoints.ts';
 
 const startMonitoring = async (
   socket: WebSocket,
-  endpoints,
+  endpoints: Endpoints,
   signal: AbortSignal
 ) => {
   while (!signal.aborted && socket.readyState === WebSocket.OPEN) {
