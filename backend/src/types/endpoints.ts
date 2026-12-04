@@ -13,7 +13,6 @@ export type PingTarget = {
 export interface PingResult extends PingTarget {
   city: string;
   region: string;
-  responseTime: number;
 }
 
 export type Regions = Record<string, Endpoint[]>;

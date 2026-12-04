@@ -12,17 +12,16 @@ const pingEndpoints = async (
       (regions[region] ?? [])
         .filter(({ city }) => cities.includes(city))
         .map(async ({ city, host }) => {
-          const start = Date.now();
           const result = await pingTarget(host, signal);
 
           if (!result || signal.aborted) return;
 
           // If i need to throttle the request
-          // await new Promise((resolve) => setTimeout(resolve, 100));
+          await new Promise((resolve) => setTimeout(resolve, 250));
+
           onResult({
             city,
             region,
-            responseTime: Date.now() - start,
             ...result,
           });
         })
