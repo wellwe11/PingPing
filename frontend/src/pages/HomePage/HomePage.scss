@@ -1,0 +1,14 @@
+@use '@/styles/abstract/variables' as *;
+@use '@/styles/abstract/mixins' as *;
+
+.main-homepage {
+  border: 10px solid orange;
+
+  &__form {
+    @include clean-form;
+  }
+
+  &__fetch-button {
+    border: 10px solid red !important;
+  }
+}
