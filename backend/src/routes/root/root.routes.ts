@@ -1,4 +1,5 @@
 import { Router } from 'express';
+
 import { pingTarget } from '@/utils/index.ts';
 import { regions } from '@/data/regions.ts';
 
