@@ -1,6 +1,6 @@
-import { normalizeURL } from '../normalizeURL/normalizeURL.ts';
+import { normalizeURL } from '@/utils/index.ts';
 
-export const pingTarget = async (
+const pingTarget = async (
   url: string,
   signal: AbortSignal
 ): Promise<{
@@ -39,3 +39,5 @@ export const pingTarget = async (
     };
   }
 };
+
+export default pingTarget;
