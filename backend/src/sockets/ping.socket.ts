@@ -1,7 +1,7 @@
 import WebSocket from 'ws';
 import type z from 'zod';
 
-import { startMonitoring } from '@/services/index.ts';
+import { startMonitoring } from '@/services/monitor.service.ts';
 import { pingMessageScheme } from '@/schemas/index.ts';
 
 type PingMessage = z.infer<typeof pingMessageScheme>;
@@ -44,15 +44,18 @@ export const initializePingSocket = (socket: WebSocket) => {
       console.log('Start monitoring:', request.endpoints);
 
       monitoring = true;
-      controller = new AbortController();
+      const currentController = new AbortController();
+      controller = currentController;
 
       try {
         await startMonitoring(socket, request.endpoints, controller.signal);
       } catch (err) {
         console.error('Monitoring failed:', err);
       } finally {
-        monitoring = false;
-        controller = null;
+        if (controller === currentController) {
+          monitoring = false;
+          controller = null;
+        }
       }
     } else {
       console.log('Stop monitoring');

@@ -1,5 +1,4 @@
-export { default as pingEndpoints } from './ping/pingEndpoints/pingEndpoints.ts';
-export { default as pingTarget } from './ping/pingTarget/pingTarget.ts';
+export { default as pingTarget } from './pingTarget/pingTarget.ts';
 
 export { validateURL } from './validateURL/validateURL.ts';
 

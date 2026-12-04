@@ -1,3 +1,5 @@
+import { regions } from '@/data/regions.ts';
+
 type Endpoint = {
   city: string;
   host: string;
@@ -10,12 +12,15 @@ export type PingTarget = {
   error?: string;
 };
 
+export type Region = keyof typeof regions;
+
 export interface PingResult extends PingTarget {
   city: string;
-  region: string;
+  region: Region;
+  responseTime: number;
 }
 
-export type Regions = Record<string, Endpoint[]>;
+export type Regions = Record<Region, Endpoint[]>;
 
 // If the endpoint has a different structure than expected <Endpoint>
-export type Endpoints = Record<string, string[]>;
+export type Endpoints = Partial<Record<Region, string[]>>;

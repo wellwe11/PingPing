@@ -1,1 +1,1 @@
-export { startMonitoring } from './ping.service.ts';
+export { startMonitoring } from './monitor.service.ts';
