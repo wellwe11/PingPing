@@ -9,7 +9,7 @@ const pingTarget = async (
 
   status?: number;
   error?: string;
-}> => {
+} | null> => {
   const start = performance.now();
 
   const normalizedUrl = normalizeURL(url);

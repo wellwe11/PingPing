@@ -25,15 +25,18 @@ export interface PingReponse {
 // TODO: Refactor
 export const handlePing = async (
   req: Request,
-  res: Response<PingReponse>,
+  res: Response<PingReponse | null>,
   next: NextFunction
 ) => {
   try {
+    const controller = new AbortController();
     const { url } = req.body;
-    const pingResponse = await pingTarget(url);
+    const pingResponse = await pingTarget(url, controller.signal);
 
     return res.status(200).json(pingResponse);
   } catch (err) {
     next(err);
   }
+
+  return null;
 };
