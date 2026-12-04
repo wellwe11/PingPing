@@ -24,6 +24,7 @@
     "test:frontend": "npm run test --workspace=frontend",
     "test:backend": "npm run test --workspace=backend",
     "lint": "eslint frontend backend",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "type-check": "npm run type-check --workspace=frontend && npm run type-check --workspace=backend"
   }
 }
