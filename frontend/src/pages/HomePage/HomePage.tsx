@@ -19,6 +19,7 @@ import { pingResultAtom } from './atoms/pingResultAtom';
 
 // BUG:
 // Reloading while socket is active forces page to stay on 'Loading' state. Make sure reloading page also cleans up socket
+// While only selecting
 
 // memo so component doesnt fully reload when state remains the same
 const DataView = memo(({ display }) => {
